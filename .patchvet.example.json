@@ -1,0 +1,29 @@
+{
+  "failOn": "high",
+  "maxScore": 60,
+  "maxFiles": 25,
+  "maxLines": 800,
+  "ignore": [
+    "dist/**",
+    "build/**",
+    "coverage/**",
+    "node_modules/**",
+    "**/*.min.js",
+    "**/*.min.css",
+    "**/*.snap"
+  ],
+  "rules": {
+    "scope-console-log": "low",
+    "ci-workflow-modified": "medium"
+  },
+  "customRules": [
+    {
+      "id": "custom-no-todo-fixme",
+      "severity": "low",
+      "message": "Avoid merging unresolved FIXME/HACK comments without an issue reference.",
+      "pattern": "\\b(FIXME|HACK)\\b",
+      "target": "added",
+      "paths": ["src/**"]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "name": "patchvet",
+  "version": "0.1.0",
+  "description": "Deterministic PR and git diff risk auditor for open-source maintainers. Zero runtime dependencies, offline-first, SARIF & GitHub Action ready.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "bin": {
+    "patchvet": "./bin/patchvet.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "types/",
+    "action.yml",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "test:verbose": "node --test --test-reporter=spec",
+    "check": "node --check bin/patchvet.js && node --check src/index.js && node --check src/diff-parser.js && node --check src/glob.js && node --check src/config.js && node --check src/rules.js && node --check src/engine.js && node --check src/git.js && node --check src/formatters.js && node --check src/cli.js",
+    "dogfood": "node bin/patchvet.js --diff-file test/fixtures/risky.patch --format terminal --fail-on none --max-score 100"
+  },
+  "keywords": [
+    "git",
+    "diff",
+    "pr",
+    "pull-request",
+    "code-review",
+    "security",
+    "sarif",
+    "github-actions",
+    "open-source",
+    "ci",
+    "ai-agents",
+    "audit",
+    "linter"
+  ],
+  "author": "Zap <vgrspirit07@gmail.com> (https://github.com/getzapped-47)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getzapped-47/patchvet.git"
+  },
+  "homepage": "https://github.com/getzapped-47/patchvet#readme",
+  "bugs": {
+    "url": "https://github.com/getzapped-47/patchvet/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

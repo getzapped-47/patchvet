@@ -1,0 +1,10 @@
+node_modules/
+coverage/
+*.log
+*.sarif
+patchvet-report.md
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example

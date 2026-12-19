@@ -1,0 +1,49 @@
+name: patchvet
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  audit:
+    name: Risk audit PR diff
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run patchvet (SARIF)
+        id: sarif
+        continue-on-error: true
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: node bin/patchvet.js --base "$BASE_REF" --format sarif --output patchvet.sarif
+
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always() && hashFiles('patchvet.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: patchvet.sarif
+          category: patchvet
+
+      - name: Run patchvet gate & summary
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: |
+          node bin/patchvet.js --base "$BASE_REF" --format markdown --output patchvet-report.md
+          STATUS=$?
+          if [ -f patchvet-report.md ]; then
+            cat patchvet-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit $STATUS

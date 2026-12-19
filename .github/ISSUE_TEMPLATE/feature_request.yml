@@ -1,0 +1,21 @@
+name: Feature or Rule Proposal
+description: Suggest a new audit rule, output format, or CLI improvement.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem this solves
+      description: Describe the real review or security risk this rule/feature addresses.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example diff trigger / expected behavior
+      render: diff
+  - type: textarea
+    id: false_positives
+    attributes:
+      label: False-positive considerations
+      description: How should the check avoid noisy matches?

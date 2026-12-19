@@ -1,0 +1,25 @@
+name: Bug Report
+description: Report incorrect findings, crashes, or parsing issues.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the unexpected behavior and expected output.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal diff or reproduction steps
+      render: diff
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "patchvet 0.1.0, Node v22.x, OS"
+    validations:
+      required: true

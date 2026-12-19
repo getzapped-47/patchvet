@@ -1,0 +1,84 @@
+name: 'patchvet PR Risk Audit'
+description: 'Deterministic PR and git diff risk auditor. Flags risky AI/human patch changes and outputs terminal, Markdown, JSON, or SARIF reports.'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  base:
+    description: 'Base git ref to diff against (e.g. origin/main).'
+    required: false
+    default: ''
+  format:
+    description: 'Report format: terminal, json, markdown, or sarif.'
+    required: false
+    default: 'markdown'
+  fail-on:
+    description: 'Fail when finding severity meets or exceeds: critical, high, medium, low, none.'
+    required: false
+    default: 'high'
+  max-score:
+    description: 'Maximum allowed risk score (0-100).'
+    required: false
+    default: '60'
+  config:
+    description: 'Optional path to a .patchvet.json config file.'
+    required: false
+    default: ''
+  output:
+    description: 'Optional file path to write the formatted report to.'
+    required: false
+    default: 'patchvet-report.md'
+
+outputs:
+  exit-code:
+    description: 'patchvet exit code (0 = pass, 1 = gate failed, 2 = error).'
+    value: ${{ steps.run.outputs.exit-code }}
+  report-path:
+    description: 'Path to the generated report file.'
+    value: ${{ steps.run.outputs.report-path }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Run patchvet
+      id: run
+      shell: bash
+      env:
+        INPUT_BASE: ${{ inputs.base }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_MAX_SCORE: ${{ inputs.max-score }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+        DEFAULT_BASE: ${{ github.base_ref }}
+      run: |
+        set +e
+        BASE_REF="$INPUT_BASE"
+        if [ -z "$BASE_REF" ] && [ -n "$DEFAULT_BASE" ]; then
+          BASE_REF="origin/$DEFAULT_BASE"
+        fi
+
+        ARGS=(--format "$INPUT_FORMAT" --fail-on "$INPUT_FAIL_ON" --max-score "$INPUT_MAX_SCORE" --output "$INPUT_OUTPUT")
+        if [ -n "$BASE_REF" ]; then
+          ARGS+=(--base "$BASE_REF")
+        fi
+        if [ -n "$INPUT_CONFIG" ]; then
+          ARGS+=(--config "$INPUT_CONFIG")
+        fi
+
+        node "$GITHUB_ACTION_PATH/bin/patchvet.js" "${ARGS[@]}"
+        CODE=$?
+        echo "exit-code=$CODE" >> "$GITHUB_OUTPUT"
+        echo "report-path=$INPUT_OUTPUT" >> "$GITHUB_OUTPUT"
+
+        if [ "$INPUT_FORMAT" = "markdown" ] && [ -f "$INPUT_OUTPUT" ]; then
+          cat "$INPUT_OUTPUT" >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+        exit "$CODE"
